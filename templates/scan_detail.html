@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}{{ summary.scan.name }}{% endblock %}{% block content %}
+<h1>{{ summary.scan.name }}</h1>
+<div class="cards">
+<div class="card"><span>Score</span><strong>{{ summary.score }}/100</strong><em>grade {{ summary.grade }}</em></div>
+<div class="card"><span>Resources</span><strong>{{ summary.scan.resource_count }}</strong></div>
+<div class="card bad"><span>Findings</span><strong>{{ summary.total_findings }}</strong></div>
+</div>
+<p>{% for sev, n in summary.severity_counts.items() %}<a href="?severity={{ sev }}"><span class="badge {{ sev }}">{{ sev }}: {{ n }}</span></a> {% endfor %}
+<a href="{{ url_for('scan_detail', scan_id=summary.scan.id) }}">all</a></p>
+<p>Download: <a href="{{ url_for('report_markdown', scan_id=summary.scan.id) }}">Markdown report</a> ·
+<a href="{{ url_for('report_csv', scan_id=summary.scan.id, kind='findings') }}">findings.csv</a> ·
+<a href="{{ url_for('report_csv', scan_id=summary.scan.id, kind='resources') }}">resources.csv</a></p>
+<h2>Category scores</h2>
+{% for cat, d in summary.category_scores.items() %}
+<div class="bar-row"><span><a href="?category={{ cat }}">{{ cat }}</a></span><div class="bar-track"><div class="bar-fill {% if d.score >= 75 %}ok{% elif d.score >= 50 %}warn{% else %}bad{% endif %}" style="width:{{ d.score }}%"></div></div><span>{{ d.score }}</span></div>
+{% endfor %}
+<h2>Findings{% if severity %} — {{ severity }}{% endif %}{% if category %} — {{ category }}{% endif %} ({{ findings|length }})</h2>
+<table><tr><th>Severity</th><th>Rule</th><th>Resource</th><th>Finding</th><th>Remediation</th></tr>
+{% for f in findings %}<tr><td><span class="badge {{ f.severity }}">{{ f.severity }}</span></td><td>{{ f.rule_id }}</td><td><code>{{ f.resource_ref }}</code></td><td><strong>{{ f.title }}</strong><br><small>{{ f.detail }}</small></td><td><small>{{ f.remediation }}</small></td></tr>{% endfor %}</table>
+<h2>Resources ({{ resources|length }})</h2>
+<table><tr><th>Kind</th><th>Namespace</th><th>Name</th><th>API version</th></tr>
+{% for r in resources %}<tr><td>{{ r.kind }}</td><td>{{ r.namespace }}</td><td>{{ r.name }}</td><td>{{ r.api_version }}</td></tr>{% endfor %}</table>
+{% endblock %}

@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Dashboard{% endblock %} · Kubernetes Security Platform</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<header><a class="brand" href="{{ url_for('dashboard') }}">☸️ Kubernetes Security Platform</a>
+<nav><a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('scan_list') }}">Scans</a><a href="{{ url_for('import_manifests') }}">Import</a><a href="{{ url_for('compare') }}">Compare</a><a href="{{ url_for('history') }}">History</a></nav>
+<form method="post" action="{{ url_for('load_demo') }}" onsubmit="return confirm('Replace all data with DEMO data?')">
+<button type="submit">Load DEMO data</button></form></header>
+<main>{% if error %}<p class="error">{{ error }}</p>{% endif %}{% block content %}{% endblock %}</main>
+<footer><img src="{{ url_for('static', filename='signature.svg') }}" alt="KADIM Mohamed signature" class="signature">
+<p>By KADIM Mohamed · Offline audit of your own Kubernetes manifests — no cluster is ever contacted. Secret values are redacted.</p></footer>
+</body></html>

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Compare scans{% endblock %}{% block content %}
+<h1>Compare scans</h1>
+<form method="get" class="inline">
+<label>Old <select name="old">{% for s in scans %}<option value="{{ s.id }}" {% if s.id == old_id %}selected{% endif %}>{{ s.name }} ({{ s.score }})</option>{% endfor %}</select></label>
+<label>New <select name="new">{% for s in scans %}<option value="{{ s.id }}" {% if s.id == new_id %}selected{% endif %}>{{ s.name }} ({{ s.score }})</option>{% endfor %}</select></label>
+<button type="submit">Compare</button></form>
+{% if result %}
+<p><strong>Score delta: {{ "%+g"|format(result.score_delta) }}</strong> ({{ result.old.score }} → {{ result.new.score }}) ·
+introduced {{ result.introduced|length }} · fixed {{ result.fixed|length }} · persisting {{ result.persisting|length }}</p>
+{% for label, items in [("Introduced", result.introduced), ("Fixed", result.fixed), ("Persisting", result.persisting)] %}
+<h2>{{ label }} ({{ items|length }})</h2>
+<table><tr><th>Severity</th><th>Rule</th><th>Resource</th><th>Finding</th></tr>
+{% for f in items %}<tr><td><span class="badge {{ f.severity }}">{{ f.severity }}</span></td><td>{{ f.rule_id }}</td><td><code>{{ f.resource_ref }}</code></td><td>{{ f.title }}</td></tr>{% endfor %}</table>
+{% endfor %}{% endif %}
+{% endblock %}

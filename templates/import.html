@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Import manifests{% endblock %}{% block content %}
+<h1>Import manifests (offline)</h1>
+<p>Paste multi-document YAML or JSON from <strong>your own</strong> cluster/repo, or upload a file. Nothing is sent anywhere; secret values are redacted before storage.</p>
+<form method="post" enctype="multipart/form-data" class="form">
+<label>Scan name <input name="name" required placeholder="prod cluster — March audit"></label>
+<label>Manifest file <input type="file" name="file" accept=".yaml,.yml,.json,.txt"></label>
+<label style="grid-column:1/-1">…or paste YAML/JSON <textarea name="manifests" rows="16" placeholder="apiVersion: apps/v1&#10;kind: Deployment&#10;..."></textarea></label>
+<button type="submit">Audit manifests</button></form>
+{% endblock %}

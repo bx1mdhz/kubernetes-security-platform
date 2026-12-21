@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}{% block content %}
+<h1>Dashboard</h1>
+{% if m.latest %}
+<div class="cards">
+<div class="card"><span>Latest score</span><strong>{{ m.latest.score }}/100</strong><em>grade {{ m.latest.grade }} · {{ m.latest.name }}</em></div>
+<div class="card"><span>Resources audited</span><strong>{{ m.total_resources }}</strong></div>
+<div class="card bad"><span>Findings</span><strong>{{ m.total_findings }}</strong></div>
+<div class="card"><span>Scans stored</span><strong>{{ m.scans }}</strong><em>average {{ m.average_score }}</em></div>
+</div>
+<h2>Findings by severity</h2>
+<p>{% for sev, n in m.severity_counts.items() %}<span class="badge {{ sev }}">{{ sev }}: {{ n }}</span> {% endfor %}</p>
+<h2>Category scores</h2>
+{% for cat, d in m.category_scores.items() %}
+<div class="bar-row"><span>{{ cat }}</span><div class="bar-track"><div class="bar-fill {% if d.score >= 75 %}ok{% elif d.score >= 50 %}warn{% else %}bad{% endif %}" style="width:{{ d.score }}%"></div></div><span>{{ d.score }}</span></div>
+{% endfor %}
+<p><a href="{{ url_for('scan_detail', scan_id=m.latest.id) }}">Open latest scan →</a></p>
+{% else %}<p class="notice">No scans yet. Load the DEMO data or import your own manifests.</p>{% endif %}
+<h2>Recent scans</h2>
+<table><tr><th>Name</th><th>Score</th><th>Resources</th><th>Findings</th><th>Created</th></tr>
+{% for s in scans %}<tr><td><a href="{{ url_for('scan_detail', scan_id=s.id) }}">{{ s.name }}</a></td><td>{{ s.score }} ({{ s.grade }})</td><td>{{ s.resource_count }}</td><td>{{ s.finding_count }}</td><td>{{ s.created_at }}</td></tr>{% endfor %}</table>
+<h2>Recent activity</h2>
+<table><tr><th>When</th><th>Action</th><th>Detail</th></tr>
+{% for a in audit %}<tr><td>{{ a.ts }}</td><td>{{ a.action }}</td><td>{{ a.detail }}</td></tr>{% endfor %}</table>
+{% endblock %}
